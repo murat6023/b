@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDR43 Veritabanı & Kullanıcı Sistemi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+    <!-- Üst Bilgi / Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-database text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">DDR43 Core</span>
+                    <span class="text-xs block text-slate-400">Güvenli Veri Arayüzü</span>
+                </div>
+            </div>
+            <div id="nav-user-info" class="hidden flex items-center space-x-4">
+                <span class="text-sm text-slate-300">Hoş geldin, <strong id="nav-username" class="text-indigo-400"></strong></span>
+                <button onclick="logout()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Çıkış
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+
+        <!-- 1. GİRİŞ / KAYIT EKRANI -->
+        <div id="auth-section" class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-16 -top-16 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- Tab Butonları -->
+            <div class="flex rounded-xl bg-slate-950 p-1 mb-6 border border-slate-800">
+                <button id="tab-login" onclick="switchTab('login')" class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all bg-indigo-600 text-white shadow">Giriş Yap</button>
+                <button id="tab-register" onclick="switchTab('register')" class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-slate-400 hover:text-white">Kayıt Ol</button>
+            </div>
+
+            <!-- GİRİŞ FORMU -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Kullanıcı Adı</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" id="login-username" required class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition-colors" placeholder="Kullanıcı adınızı girin">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Şifre</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="login-password" required class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition-colors" placeholder="••••••••">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Veri Anahtarı (Database Key)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-indigo-400"><i class="fa-solid fa-key"></i></span>
+                        <input type="text" id="login-dbkey" required value="ddr43" class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-indigo-500/50 rounded-xl text-sm text-indigo-300 font-mono focus:outline-none focus:border-indigo-400" placeholder="ddr43">
+                    </div>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Zorunlu veritabanı doğrulama anahtarıdır.</span>
+                </div>
+                <button type="submit" class="w-full mt-2 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2">
+                    <span>Sisteme Giriş Yap</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </form>
+
+            <!-- KAYIT FORMU -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Kullanıcı Adı Seçin</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-user-plus"></i></span>
+                        <input type="text" id="reg-username" required class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition-colors" placeholder="Örn: ahmet123">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Şifre Belirleyin</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="reg-password" required class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition-colors" placeholder="••••••••">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Veri Anahtarı (Database Key)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-indigo-400"><i class="fa-solid fa-key"></i></span>
+                        <input type="text" id="reg-dbkey" required value="ddr43" class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-indigo-500/50 rounded-xl text-sm text-indigo-300 font-mono focus:outline-none focus:border-indigo-400" placeholder="ddr43">
+                    </div>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Kayıt için 'ddr43' anahtarı zorunludur.</span>
+                </div>
+                <button type="submit" class="w-full mt-2 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/30 flex items-center justify-center space-x-2">
+                    <span>Hesap Oluştur ve Kaydet</span>
+                    <i class="fa-solid fa-check text-xs"></i>
+                </button>
+            </form>
+
+            <!-- Uyarı Mesaj Kutusu -->
+            <div id="auth-alert" class="hidden mt-4 p-3 rounded-xl text-xs flex items-center space-x-2"></div>
+        </div>
+
+        <!-- 2. VERİTABANI KONTROL PANELİ (Giriş Sonrası) -->
+        <div id="dashboard-section" class="w-full max-w-5xl hidden space-y-6">
+            
+            <!-- Durum Kartları -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between shadow">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Veritabanı Durumu</span>
+                        <h3 class="text-lg font-bold text-emerald-400 mt-1 flex items-center">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block mr-2 animate-pulse"></span> Çevrimiçi (ddr43)
+                        </h3>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400">
+                        <i class="fa-solid fa-server text-xl"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between shadow">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Kayıtlı Veri Sayısı</span>
+                        <h3 id="stat-count" class="text-2xl font-bold text-white mt-1">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400">
+                        <i class="fa-solid fa-layer-group text-xl"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between shadow">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Bağlı Oturum</span>
+                        <h3 id="stat-user" class="text-lg font-bold text-cyan-400 mt-1 truncate max-w-[150px]">-</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-cyan-500/10 rounded-xl flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-user-shield text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Veri Gönderme ve Çekme Grid Alanı -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Veri Ekleme Formu -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-4 pb-3 border-b border-slate-800">
+                            <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
+                            <h2 class="font-semibold text-white">Veritabanına Veri Gönder</h2>
+                        </div>
+                        <form id="data-form" onsubmit="handleSendData(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Veri Başlığı / Etiketi</label>
+                                <input type="text" id="data-title" required class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500" placeholder="Örn: Sistem Notu">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Veri İçeriği (Payload)</label>
+                                <textarea id="data-content" required rows="3" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 resize-none" placeholder="Veritabanına kaydedilecek mesaj..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Doğrulama Anahtarı</label>
+                                <input type="text" id="data-key" required value="ddr43" class="w-full px-3.5 py-2 bg-slate-950 border border-indigo-500/50 rounded-xl text-sm font-mono text-indigo-300 focus:outline-none" placeholder="ddr43">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition-all shadow-md shadow-indigo-600/20">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> Veriyi Gönder (POST)
+                            </button>
+                        </form>
+                    </div>
+                    <div id="send-alert" class="hidden mt-4 p-2.5 rounded-lg text-xs"></div>
+                </div>
+
+                <!-- Veri Listeleme Alanı -->
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow flex flex-col">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-database text-cyan-400"></i>
+                            <h2 class="font-semibold text-white">Veritabanından Çekilen Veriler (<span class="font-mono text-indigo-400">ddr43</span>)</h2>
+                        </div>
+                        <button onclick="fetchData()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg transition-all flex items-center space-x-1">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>Yenile / Çek</span>
+                        </button>
+                    </div>
+
+                    <!-- Tablo / Liste -->
+                    <div class="flex-1 overflow-y-auto max-h-[350px] pr-1 space-y-3" id="data-list-container">
+                        <!-- Dinamik Veriler Buraya Dolacak -->
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Bilgi Mesaj Kutusu Modal (Alert Alternatifi) -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
+            <div id="modal-icon" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl"></div>
+            <h3 id="modal-title" class="font-bold text-lg text-white"></h3>
+            <p id="modal-message" class="text-sm text-slate-400"></p>
+            <button onclick="closeModal()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-sm transition-all">Tamam</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Mantığı -->
+    <script>
+        // Veritabanı ve Bellek Yönetimi (localStorage Tabanlı Simülasyon)
+        function getDB() {
+            let db = localStorage.getItem('ddr43_database');
+            if (!db) {
+                // Varsayılan başlangıç verileri
+                const initialData = {
+                    users: [
+                        { username: "admin", password: "123", key: "ddr43" }
+                    ],
+                    records: [
+                        { id: 1, title: "Sistem Başlangıcı", content: "DDR43 veritabanı başarıyla yapılandırıldı.", author: "admin", date: "06.12.2026 12:00" }
+                    ]
+                };
+                localStorage.setItem('ddr43_database', JSON.stringify(initialData));
+                return initialData;
+            }
+            return JSON.parse(db);
+        }
+
+        function saveDB(db) {
+            localStorage.setItem('ddr43_database', JSON.stringify(db));
+        }
+
+        // Aktif Oturum Kontrolü
+        let currentUser = localStorage.getItem('ddr43_session') || null;
+
+        window.onload = function() {
+            if (currentUser) {
+                showDashboard();
+            } else {
+                showAuth();
+            }
+        };
+
+        // UI Sekme Değiştirme (Giriş / Kayıt)
+        function switchTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            hideAuthAlert();
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                tabLogin.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all bg-indigo-600 text-white shadow";
+                tabRegister.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-slate-400 hover:text-white";
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabRegister.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all bg-emerald-600 text-white shadow";
+                tabLogin.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-slate-400 hover:text-white";
+            }
+        }
+
+        // Kayıt Olma İşlemi
+        function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const dbkey = document.getElementById('reg-dbkey').value.trim();
+
+            if (dbkey !== 'ddr43') {
+                showAuthAlert("Geçersiz Veri Anahtarı! Doğru anahtar 'ddr43' olmalıdır.", "error");
+                return;
+            }
+
+            let db = getDB();
+            const existingUser = db.users.find(u => u.username === username);
+            if (existingUser) {
+                showAuthAlert("Bu kullanıcı adı zaten sistemde kayıtlı.", "error");
+                return;
+            }
+
+            // Yeni kullanıcıyı kaydet
+            db.users.push({ username, password, key: dbkey });
+            saveDB(db);
+
+            showAuthAlert("Kayıt başarıyla oluşturuldu! Giriş yapabilirsiniz.", "success");
+            setTimeout(() => { switchTab('login'); }, 1500);
+        }
+
+        // Giriş Yapma İşlemi
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const dbkey = document.getElementById('login-dbkey').value.trim();
+
+            if (dbkey !== 'ddr43') {
+                showAuthAlert("Geçersiz Veri Anahtarı! Doğru anahtar 'ddr43' olmalıdır.", "error");
+                return;
+            }
+
+            let db = getDB();
+            const user = db.users.find(u => u.username === username && u.password === password);
+
+            if (!user) {
+                showAuthAlert("Hatalı kullanıcı adı veya şifre.", "error");
+                return;
+            }
+
+            currentUser = username;
+            localStorage.setItem('ddr43_session', currentUser);
+            showDashboard();
+        }
+
+        // Çıkış Yapma
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('ddr43_session');
+            showAuth();
+        }
+
+        // Görünüm Değiştiriciler
+        function showAuth() {
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('nav-user-info').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.remove('hidden');
+            document.getElementById('nav-user-info').classList.remove('hidden');
+            document.getElementById('nav-username').innerText = currentUser;
+            document.getElementById('stat-user').innerText = currentUser;
+            fetchData();
+        }
+
+        // Veritabanına Veri Gönderme (POST)
+        function handleSendData(e) {
+            e.preventDefault();
+            const title = document.getElementById('data-title').value.trim();
+            const content = document.getElementById('data-content').value.trim();
+            const key = document.getElementById('data-key').value.trim();
+            const alertBox = document.getElementById('send-alert');
+
+            if (key !== 'ddr43') {
+                alertBox.className = "mt-4 p-2.5 rounded-lg text-xs bg-red-500/10 text-red-400 border border-red-500/20 flex items-center";
+                alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2"></i> Hata: Veri anahtarı (ddr43) uyuşmuyor!';
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            let db = getDB();
+            const newRecord = {
+                id: Date.now(),
+                title: title,
+                content: content,
+                author: currentUser,
+                date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toLocaleTimeString('tr-TR', {hour: '2-digit', minute:'2-digit'})
+            };
+
+            db.records.unshift(newRecord); // En başa ekle
+            saveDB(db);
+
+            // Formu temizle
+            document.getElementById('data-title').value = '';
+            document.getElementById('data-content').value = '';
+
+            alertBox.className = "mt-4 p-2.5 rounded-lg text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center";
+            alertBox.innerHTML = '<i class="fa-solid fa-check mr-2"></i> Başarıyla ddr43 veritabanına gönderildi!';
+            alertBox.classList.remove('hidden');
+
+            setTimeout(() => { alertBox.classList.add('hidden'); }, 3000);
+            fetchData();
+        }
+
+        // Veritabanından Verileri Çekme (GET)
+        function fetchData() {
+            let db = getDB();
+            const container = document.getElementById('data-list-container');
+            document.getElementById('stat-count').innerText = db.records.length;
+
+            if (db.records.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-500 text-sm">
+                        <i class="fa-solid fa-box-open text-3xl mb-2 block"></i>
+                        Veritabanında henüz kayıt bulunmuyor.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            db.records.forEach(rec => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-950 border border-slate-800/80 rounded-xl p-4 flex flex-col space-y-2 hover:border-slate-700 transition-colors";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-semibold text-white text-sm flex items-center">
+                            <i class="fa-solid fa-file-lines text-indigo-400 mr-2 text-xs"></i>
+                            ${escapeHTML(rec.title)}
+                        </h4>
+                        <div class="flex items-center space-x-2 text-[11px] text-slate-400">
+                            <span><i class="fa-solid fa-user mr-1 text-slate-500"></i>${escapeHTML(rec.author)}</span>
+                            <span>•</span>
+                            <span>${rec.date}</span>
+                        </div>
+                    </div>
+        // Güvenlik: HTML Escape Yardımcısı
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Auth Uyarı Gösterme
+        function showAuthAlert(msg, type) {
+            const alertBox = document.getElementById('auth-alert');
+            alertBox.classList.remove('hidden');
+            if (type === 'error') {
+                alertBox.className = "mt-4 p-3 rounded-xl text-xs bg-red-500/10 text-red-400 border border-red-500/20 flex items-center space-x-2";
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-exclamation text-base"></i><span>${msg}</span>`;
+            } else {
+                alertBox.className = "mt-4 p-3 rounded-xl text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center space-x-2";
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-check text-base"></i><span>${msg}</span>`;
+            }
+        }
+
+        function hideAuthAlert() {
+            document.getElementById('auth-alert').classList.add('hidden');
+        }
+
+        // Modal Uyarı Fonksiyonları (alert() yerine)
+        function showModal(title, message, type) {
+            const modal = document.getElementById('custom-modal');
+            const icon = document.getElementById('modal-icon');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+
+            if (type === 'success') {
+                icon.className = "w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl bg-emerald-500/20 text-emerald-400";
+                icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else {
+                icon.className = "w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl bg-red-500/20 text-red-400";
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>            <p class="text-slate-300 text-xs bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 font-mono">${escapeHTML(rec.content)}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
